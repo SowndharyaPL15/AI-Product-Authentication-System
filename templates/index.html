@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Product Authentication</title>
+
+  <!-- Google Fonts: Syne (bold display) + DM Sans (clean body) -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ==============================
+       CSS VARIABLES & RESET (Light Theme)
+    ============================== */
+    :root {
+      --bg:         #f5f7fb;
+      --surface:    #ffffff;
+      --border:     #e1e8f0;
+      --accent:     #4a90e2; /* Clear Blue */
+      --accent2:    #6c5ce7;
+      --authentic:  #27ae60; /* Professional Green */
+      --fake:       #e74c3c; /* Professional Red */
+      --text:       #2d3436;
+      --muted:      #636e72;
+      --radius:     16px;
+      --shadow:     0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Basic Reset */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ==============================
+       LAYOUT
+    ============================== */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    /* ==============================
+       HEADER
+    ============================== */
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(74, 144, 226, 0.1);
+      border: 1px solid rgba(74, 144, 226, 0.2);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+      color: #1e272e;
+    }
+    h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      font-weight: 400;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* ==============================
+       MAIN CARD
+    ============================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    /* ==============================
+       UPLOAD ZONE
+    ============================== */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 56px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      background: #fafbfc;
+    }
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: #f0f7ff;
+    }
+
+    .upload-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 20px;
+      background: rgba(74, 144, 226, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .upload-zone h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #2d3436;
+    }
+    .upload-zone p { color: var(--muted); }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* ==============================
+       BUTTONS
+    ============================== */
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 18px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+    }
+    .btn:hover { background: #357abd; transform: translateY(-2px); }
+    .btn:disabled { background: #b2bec3; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ==============================
+       PREVIEW IMAGE
+    ============================== */
+    #preview-container { display: none; margin-top: 24px; text-align: center; }
+    #preview-container img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    /* ==============================
+       RESULT SECTION
+    ============================== */
+    #result-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .result-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .result-icon.authentic { background: #e8f8f0; color: var(--authentic); }
+    .result-icon.fake      { background: #fdeaea; color: var(--fake); }
+
+    .result-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+    }
+    .result-label.authentic { color: var(--authentic); }
+    .result-label.fake      { color: var(--fake); }
+
+    /* Confidence Section */
+    .confidence-box { margin-bottom: 30px; }
+    .confidence-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .bar-bg { height: 8px; background: #f1f3f6; border-radius: 10px; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 1s ease-in-out;
+    }
+    .bar-fill.authentic { background: var(--authentic); }
+    .bar-fill.fake      { background: var(--fake); }
+
+    /* EXPLANATION BOX */
+    .explanation-box {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+    .explanation-box h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      color: var(--muted);
+    }
+    .explanation-list { list-style: none; }
+    .explanation-list li {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      color: #4a5568;
+    }
+    .explanation-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* Result Image */
+    #result-image-wrap { margin-top: 30px; text-align: center; }
+    #result-image-wrap img {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* ==============================
+       LOADING & ERROR
+    ============================== */
+    #loading { display: none; text-align: center; padding: 40px; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid #f1f3f6;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    #error-box {
+      display: none;
+      background: #fff5f5;
+      color: #c53030;
+      padding: 15px;
+      border-radius: 12px;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      border: 1px solid #feb2b2;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer { margin-top: 60px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="badge">AI Verification System</div>
+    <h1>Product <span>Authentication</span></h1>
+    <p>Premium Image-Based Analysis to Verify Brand Authenticity.</p>
+  </header>
+
+  <!-- UPLOAD CARD -->
+  <div class="card">
+    <div class="upload-zone" id="drop-zone">
+      <input type="file" id="file-input" accept="image/*" />
+      <div class="upload-icon">📸</div>
+      <h3>Choose an image</h3>
+      <p>Drag & drop or click to upload</p>
+    </div>
+
+    <!-- Preview -->
+    <div id="preview-container">
+      <img id="preview-img" src="" alt="Preview" />
+    </div>
+
+    <div id="error-box"></div>
+
+    <button class="btn" id="analyze-btn" disabled>
+      Analyze Authenticity
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>Processing image through CNN layers...</p>
+  </div>
+
+  <!-- RESULT CARD -->
+  <div id="result-card">
+    <div class="result-header">
+      <div class="result-icon" id="result-icon"></div>
+      <div>
+        <div class="result-label" id="result-label"></div>
+        <p style="color: var(--muted); font-size: 0.9rem;">Final Status</p>
+      </div>
+    </div>
+
+    <div class="confidence-box">
+      <label>
+        <span>AI Confidence Score</span>
+        <span id="confidence-text">0%</span>
+      </label>
+      <div class="bar-bg">
+        <div class="bar-fill" id="bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- EXPLANATION (WHY) -->
+    <div class="explanation-box">
+      <h4>In-depth Explanation</h4>
+      <ul class="explanation-list" id="explanation-list">
+        <!-- populated by JS -->
+      </ul>
+    </div>
+
+    <div id="result-image-wrap">
+      <img id="result-img" src="" alt="Analyzed" />
+    </div>
+  </div>
+
+  <footer>
+    © 2024 AI Authentication Hub • Python + PyTorch + OpenCV
+  </footer>
+
+</div>
+
+<script>
+  const fileInput  = document.getElementById("file-input");
+  const dropZone   = document.getElementById("drop-zone");
+  const analyzeBtn = document.getElementById("analyze-btn");
+  const previewBox = document.getElementById("preview-container");
+  const previewImg = document.getElementById("preview-img");
+  const resultCard = document.getElementById("result-card");
+  const loading    = document.getElementById("loading");
+  const errorBox   = document.getElementById("error-box");
+
+  let selectedFile = null;
+
+  // File handling
+  fileInput.addEventListener("change", function() {
+    if (this.files && this.files[0]) handleFile(this.files[0]);
+  });
+
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("drag-over");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("drag-over");
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(file) {
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      previewBox.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+    analyzeBtn.disabled = false;
+    resultCard.style.display = "none";
+    errorBox.style.display = "none";
+  }
+
+  // API Call
+  analyzeBtn.addEventListener("click", () => {
+    if (!selectedFile) return;
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    analyzeBtn.disabled = true;
+    loading.style.display = "block";
+    resultCard.style.display = "none";
+
+    fetch("/predict", { method: "POST", body: formData })
+    .then(res => res.json())
+    .then(data => {
+      loading.style.display = "none";
+      if (data.error) {
+        errorBox.innerHTML = data.error;
+        errorBox.style.display = "block";
+        return;
+      }
+      showResult(data);
+    })
+    .catch(err => {
+      loading.style.display = "none";
+      errorBox.innerHTML = "System error. Please check server.";
+      errorBox.style.display = "block";
+    })
+    .finally(() => analyzeBtn.disabled = false);
+  });
+
+  function showResult(data) {
+    const isAuth = data.label === "Authentic";
+    const cls = isAuth ? "authentic" : "fake";
+
+    // Set Label & Icon
+    document.getElementById("result-label").textContent = data.label;
+    document.getElementById("result-label").className = "result-label " + cls;
+    document.getElementById("result-icon").innerHTML = isAuth ? "✓" : "✕";
+    document.getElementById("result-icon").className = "result-icon " + cls;
+
+    // Confidence
+    document.getElementById("confidence-text").textContent = data.confidence + "%";
+    const bar = document.getElementById("bar-fill");
+    bar.className = "bar-fill " + cls;
+    setTimeout(() => { bar.style.width = data.confidence + "%"; }, 100);
+
+    // Explanations
+    const list = document.getElementById("explanation-list");
+    list.innerHTML = "";
+    data.explanation.forEach(text => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      list.appendChild(li);
+    });
+
+    document.getElementById("result-img").src = data.image_url;
+    resultCard.style.display = "block";
+    resultCard.scrollIntoView({ behavior: "smooth" });
+  }
+</script>
+
+</body>
+</html>
