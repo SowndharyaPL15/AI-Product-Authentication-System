@@ -22,3 +22,7 @@ Thumbs.db
 # Misc junk folders
 {templates,static/
 protfolio_temp/
+
+# Databases
+*.db
+users.db

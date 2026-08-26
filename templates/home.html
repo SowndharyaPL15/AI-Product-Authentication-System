@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Product Authentication</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:         #f5f7fb;
+      --surface:    #ffffff;
+      --border:     #e1e8f0;
+      --accent:     #4a90e2;
+      --accent2:    #6c5ce7;
+      --text:       #2d3436;
+      --muted:      #636e72;
+      --radius:     16px;
+      --shadow:     0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+      width: 100%;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 80px;
+      animation: fadeDown 0.8s ease both;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .logo span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 16px;
+    }
+    .nav-btn {
+      padding: 10px 24px;
+      border-radius: 100px;
+      text-decoration: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .nav-btn.secondary {
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .nav-btn.secondary:hover {
+      background: #eaeff5;
+    }
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+    }
+    .nav-btn.primary:hover {
+      background: #357abd;
+      transform: translateY(-1px);
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 60px;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(74, 144, 226, 0.1);
+      border: 1px solid rgba(74, 144, 226, 0.2);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+      color: #1e272e;
+    }
+    h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.25rem;
+      font-weight: 400;
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+    .cta-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 60px;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+    .feature-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Verify<span>AI</span></div>
+      <div class="nav-buttons">
+        {% if session.get('user') %}
+          <a id="nav-dashboard-btn" href="/dashboard" class="nav-btn primary">Dashboard</a>
+          <a id="nav-logout-btn" href="/logout" class="nav-btn secondary">Log Out</a>
+        {% else %}
+          <a id="nav-login-btn" href="/login" class="nav-btn secondary">Log In</a>
+          <a id="nav-signup-btn" href="/signup" class="nav-btn primary">Get Started</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div class="badge">Enterprise Verification</div>
+        <h1>AI-Powered Brand <span>Authentication</span></h1>
+        <p>Ensure product legitimacy using advanced deep learning classification algorithms. Identify replica patterns instantly.</p>
+        
+        <div class="cta-container">
+          {% if session.get('user') %}
+            <a id="hero-dashboard-btn" href="/dashboard" class="nav-btn primary" style="font-size: 1.1rem; padding: 14px 36px;">Go to Dashboard</a>
+          {% else %}
+            <a id="hero-signup-btn" href="/signup" class="nav-btn primary" style="font-size: 1.1rem; padding: 14px 36px;">Start Verifying Now</a>
+            <a id="hero-login-btn" href="/login" class="nav-btn secondary" style="font-size: 1.1rem; padding: 14px 36px;">Log In</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-icon">👁️‍🗨️</div>
+          <h3>Texture Pattern Analysis</h3>
+          <p>Scans pixel structures for inconsistency and irregular micro-patterns typical of counterfeit packaging.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Real-time Inference</h3>
+          <p>Get results within seconds, powered by our PyTorch convolutional neural networks pipeline.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Explainable AI</h3>
+          <p>Provides detailed explanations and confidence levels on why a product was marked authentic or fake.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    © 2026 AI Authentication Hub • Python + PyTorch + OpenCV
+  </footer>
+</body>
+</html>
