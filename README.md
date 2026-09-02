@@ -2,6 +2,10 @@
 
 This is a deep learning-based project designed to classify products as **Authentic** or **Fake** using image analysis. It utilizes **PyTorch** for the neural network, **OpenCV** for image preprocessing, and **Flask** for the web dashboard.
 
+##Website URL
+https://ai-product-authentication-system.onrender.com
+
+
 ## 🚀 Features
 - **Modern UI**: Premium dark-mode dashboard with Glassmorphism.
 - **Deep Learning**: Simple CNN architecture built using PyTorch.
